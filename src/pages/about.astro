@@ -136,7 +136,7 @@ const formatter = new Intl.ListFormat("en", {
             U.S.-Mexico border. My parents both immigrated to the U.S. from
             Mexico. I attended the Science Academy of South Texas, a STEM magnet
             school, and tutored children from all grades in math, including
-            online during the COVID-19 pandemic.
+            online during the <span class="nobreak">COVID-19</span> pandemic.
           </p>
         </div>
       </li>
@@ -252,6 +252,10 @@ const formatter = new Intl.ListFormat("en", {
     display: grid;
     gap: 1.25rem;
     align-items: start;
+  }
+
+  .nobreak {
+    white-space: nowrap;
   }
 
   img {

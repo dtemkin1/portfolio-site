@@ -82,6 +82,17 @@ p {
   margin: 0;
 }
 
+/* Pulls a word down beside a lone last word, so paragraphs don't end on a stub. */
+p,
+li {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--sign-ink);
+}
+
 a {
   color: inherit;
   text-decoration: underline;
@@ -259,7 +270,13 @@ main img {
   }
 }
 
+/* Overpass runs narrow, so 65ch fit about 90 letters a line; 34em keeps it near 72.
+   Images keep the wider column, so charts and maps stay legible. */
 .prose > * {
+  max-width: 34em;
+}
+
+.prose > p:has(> img) {
   max-width: 65ch;
 }
 
