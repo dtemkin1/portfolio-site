@@ -41,7 +41,13 @@
       "area": "Transportation (Networks and Systems)",
       "location": "Cambridge, MA",
       "startDate": "2026-09",
-      "endDate": "2028-05"
+      "endDate": "2028-05",
+      "summary": "Advisor: Anson Forest Steward",
+      "courses": [
+        "Behavioral Science, AI, and Urban Mobility",
+        "Frontier of Transportation Research",
+        "Introduction to Probability"
+      ]
     },
     {
       "institution": "Massachusetts Institute of Technology",
@@ -54,10 +60,15 @@
       "summary": "Thesis: A Co-Design Framework for School Bus Network Redesign (advisor: Jim Aloisi)",
       "score": "4.5/5.0",
       "courses": [
-        "Distributed Computer Systems Engineering",
-        "Design and Analysis of Algorithms",
+        "Applied Category Theory for Engineering Design",
         "Transportation Planning and Policy",
-        "Modeling Pedestrian Activities"
+        "Introduction to Spatial Analysis and GIS",
+        "Modeling Pedestrian Activity",
+        "Microeconomic Theory and Public Policy",
+        "Design and Analysis of Algorithms",
+        "Distributed Computer Systems Engineering",
+        "Operating Systems Engineering",
+        "Linear Algebra"
       ]
     }
   ],
@@ -71,7 +82,7 @@
       "project": "jtl-k12",
       "location": "Cambridge, MA",
       "startDate": "2026-08",
-      "summary": "Research on how K-12 students use public transit, with the Chicago Transit Authority."
+      "summary": "Research the post-pandemic decline in K-12 student ridership on Chicago Transit Authority (CTA) bus and rail, in partnership with CTA, the UIC Urban Transit Center, and Chicago Public Schools."
     },
     {
       "name": "MIT Laboratory for Information and Decision Systems",
@@ -85,7 +96,8 @@
       "highlights": [
         "Developed a general-purpose bus network redesign framework using monotone co-design theory and mixed-integer linear programming to jointly optimize cost, coverage, and equity objectives while satisfying fleet, labor, and policy constraints.",
         "Built integrated data pipelines combining OpenStreetMap networks, estimated travel times, origin-destination demand, and American Community Survey demographic data to generate transparent Pareto frontiers for multi-objective transit planning tradeoff analysis.",
-        "Applied the framework to a real-world school bus network in Framingham, MA to evaluate the existing routing system, generate alternative designs, and demonstrate structurally achievable improvements in efficiency, coverage, and accessibility."
+        "Applied the framework to a real-world school bus network in Framingham, MA to evaluate the existing routing system, generate alternative designs, and demonstrate structurally achievable improvements in efficiency, coverage, and accessibility.",
+        "Found in modeled scenarios that the district's 4,780 riders could be served with 48 buses instead of 51 while reducing mean estimated ride time."
       ]
     },
     {
@@ -136,6 +148,19 @@
       ]
     },
     {
+      "name": "MIT Sloan School of Management, Law Unit",
+      "url": "https://mitsloan.mit.edu/",
+      "position": "Public Policy Researcher",
+      "type": "part-time",
+      "location": "Cambridge, MA",
+      "startDate": "2023-06",
+      "endDate": "2023-09",
+      "highlights": [
+        "Researched and gathered legal, scientific, and technological materials on emerging technologies such as large language models and on established digital technology law such as Section 230 of the Communications Decency Act.",
+        "Analyzed current legal debates and technological change to synthesize primary and secondary legal materials alongside related scientific and policy sources."
+      ]
+    },
+    {
       "name": "MIT Plasma Science and Fusion Center",
       "url": "https://www.psfc.mit.edu/",
       "position": "Machine Learning and Plasma Science Researcher",
@@ -149,6 +174,14 @@
         "Constructed a generative surrogate model that can predict and categorize plasma current state, in order to evaluate the model's applicability to future experiments as a fast predictor of performance.",
         "Practiced machine learning applications in plasma science and contributed to this field through hands-on research and experimentation."
       ]
+    },
+    {
+      "name": "MIT Nepf Environmental Fluid Mechanics Laboratory",
+      "position": "Undergraduate Researcher",
+      "type": "part-time",
+      "location": "Cambridge, MA",
+      "startDate": "2023-01",
+      "endDate": "2023-02"
     }
   ],
   "volunteer": [
