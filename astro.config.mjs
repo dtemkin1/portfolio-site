@@ -42,7 +42,7 @@ export default defineConfig({
       weights: [500, 800],
       styles: ["normal"],
       subsets: ["latin"],
-      formats: ["woff"],
+      formats: ["woff2"],
     },
     {
       provider: fontProviders.fontsource(),
@@ -51,7 +51,7 @@ export default defineConfig({
       weights: [900],
       styles: ["normal"],
       subsets: ["latin"],
-      formats: ["woff"],
+      formats: ["woff2"],
     },
   ],
   env: {

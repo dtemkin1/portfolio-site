@@ -22,7 +22,7 @@ export const getStaticPaths = (async () => {
 
 type Weight = 500 | 800 | 900;
 
-// the card-only WOFF files from astro.config.mjs, since Satori can't read WOFF2 or variable fonts
+// the card-only static files from astro.config.mjs, since Satori draws variable fonts at their default weight
 async function font(
   name: string,
   variable: CssVariable,
@@ -34,8 +34,8 @@ async function font(
       (face) => face.subset === "latin" && face.weight === String(weight),
     )
     .flatMap((face) => face.src)
-    .find((file) => file.format === "woff");
-  if (!src) throw new Error(`No WOFF file for ${name} ${weight}`);
+    .find((file) => file.format === "woff2");
+  if (!src) throw new Error(`No WOFF2 file for ${name} ${weight}`);
   const response = await fetch(
     experimental_getFontFileURL(src.url, requestUrl),
   );
