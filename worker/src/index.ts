@@ -10,7 +10,7 @@ import {
 import { type GitHubEnv, githubRequest, readBuilding } from "./github";
 import { serviceEnded } from "./night";
 import { currentSong, type SpotifyEnv } from "./spotify";
-import { edgeCache, upstreamTimeout } from "./upstream";
+import { edgeCache, logFailure, upstreamTimeout } from "./upstream";
 import { readWeather, WEATHER_URL } from "./weather";
 import { liveRadio, WMBR_INFO } from "./wmbr";
 
@@ -91,17 +91,20 @@ async function readFeed(env: Env): Promise<LiveFeed> {
         .then((r) => r.json())
         .then((body) => readBuilding(body, now)),
     ]);
-  const value = <T>(result: PromiseSettledResult<T>) =>
-    result.status === "fulfilled" ? result.value : null;
+  const value = <T>(part: keyof LiveFeed, result: PromiseSettledResult<T>) => {
+    if (result.status === "fulfilled") return result.value;
+    logFailure(part, result.reason);
+    return null;
+  };
   return {
     at: now,
-    trains: value(trains),
-    alerts: value(alerts),
-    song: value(song),
-    radio: value(radio),
-    night: value(night),
-    weather: value(weather),
-    building: value(building),
+    trains: value("trains", trains),
+    alerts: value("alerts", alerts),
+    song: value("song", song),
+    radio: value("radio", radio),
+    night: value("night", night),
+    weather: value("weather", weather),
+    building: value("building", building),
   };
 }
 

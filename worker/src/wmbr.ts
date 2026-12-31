@@ -1,5 +1,7 @@
 import type { Radio } from "../../src/lib/live";
 
+import { logFailure } from "./upstream";
+
 // Structured info (show name and hosts), separate from the HTML-heavy dynamic feed.
 export const WMBR_INFO = "https://wmbr.org/cgi-bin/xmlinfo";
 export const WMBR_PLAYS = "https://wmbr.org/dynamic.xml";
@@ -88,6 +90,10 @@ export async function liveRadio(
   dj: string,
   read: (url: string) => Promise<string>,
 ): Promise<Radio | null> {
+  // The feed always has a time, even in a gap between shows.
+  if (tag(infoXml, "time") === null) {
+    logFailure("radio", new Error("Unexpected WMBR info feed"));
+  }
   const info = readInfo(infoXml);
   if (!info || !hostedBy(info.hosts, dj)) return null;
 
@@ -96,7 +102,14 @@ export async function liveRadio(
     read(wmbrShowPage(info.id)),
     read(WMBR_PLAYS),
   ])
-    .then(([page, plays]) => currentTrack(plays, episodeStart(page)))
-    .catch(() => null);
+    .then(([page, plays]) => {
+      const start = episodeStart(page);
+      if (start === null) throw new Error("Unexpected WMBR show page");
+      return currentTrack(plays, start);
+    })
+    .catch((reason) => {
+      logFailure("radio track", reason);
+      return null;
+    });
   return { show: info.show, track };
 }

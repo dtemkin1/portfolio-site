@@ -28,6 +28,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Lint and format check
         run: pnpm run lint && pnpm run format:check
+      - uses: actions/cache@v6
+        with:
+          path: .cache/orcid.json
+          key: orcid-${{ github.run_id }}
+          restore-keys: orcid-
       - name: Type-check
         run: pnpm astro check && pnpm worker:check
       - run: pnpm test

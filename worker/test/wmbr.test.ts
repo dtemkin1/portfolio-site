@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import {
   currentTrack,
@@ -19,6 +19,15 @@ const fixture = (name: string) =>
 const info = fixture("xmlinfo.xml");
 const plays = fixture("dynamic.xml");
 const showPage = fixture("show.html");
+
+let logged: string[] = [];
+beforeEach(() => {
+  logged = [];
+  vi.spyOn(console, "error").mockImplementation((...parts) => {
+    logged.push(parts.join(" "));
+  });
+});
+afterEach(() => vi.restoreAllMocks());
 
 const hostedAs = (host: string) =>
   info.replace(
@@ -137,3 +146,30 @@ test.each(["", "<html>not the feed</html>", "<wmbrinfo></wmbrinfo>"])(
   async (xml) =>
     expect(await liveRadio(xml, "Temkin", async () => "")).toBeNull(),
 );
+
+test("an info feed that no longer looks like WMBR's is logged", async () => {
+  await liveRadio("<html>not the feed</html>", "Temkin", async () => "");
+  expect(logged).toEqual([
+    "Live feed: radio failed: Error: Unexpected WMBR info feed",
+  ]);
+});
+
+test("a gap between shows isn't logged", async () => {
+  const gap = "<wmbrinfo><time>Mon 4:15 AM</time></wmbrinfo>";
+  expect(await liveRadio(gap, "Temkin", async () => "")).toBeNull();
+  expect(logged).toEqual([]);
+});
+
+test("track sources that fail are logged", async () => {
+  await liveRadio(hostedAs("Temkin"), "Temkin", async () => {
+    throw new Error("down");
+  });
+  expect(logged).toEqual(["Live feed: radio track failed: Error: down"]);
+});
+
+test("a show page with no start time is logged", async () => {
+  await liveRadio(hostedAs("Temkin"), "Temkin", async () => "<html></html>");
+  expect(logged).toEqual([
+    "Live feed: radio track failed: Error: Unexpected WMBR show page",
+  ]);
+});

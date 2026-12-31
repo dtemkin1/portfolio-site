@@ -4,5 +4,9 @@ compatibility_date = "2026-10-01"
 
 routes = [{ pattern = "api.diegotemkin.com", custom_domain = true }]
 
+# keeps the Worker's logs, including why a live source failed
+[observability]
+enabled = true
+
 # optional secrets: 
 # MBTA_KEY, SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN, and GITHUB_TOKEN

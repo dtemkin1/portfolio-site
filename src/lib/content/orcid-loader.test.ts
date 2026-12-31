@@ -1,4 +1,8 @@
-import { expect, test, vi } from "vitest";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import {
   fromOrcid,
@@ -271,20 +275,24 @@ test("a DOI that's part-of another work, like the book's, isn't the chapter's", 
     })?.DOI,
   ).toBeUndefined());
 
+let cacheFile: string;
+let folder: string;
+beforeEach(async () => {
+  folder = await mkdtemp(join(tmpdir(), "orcid-"));
+  // in a folder that doesn't exist yet, like on a fresh checkout
+  cacheFile = join(folder, ".cache", "orcid.json");
+});
+afterEach(() => rm(folder, { recursive: true }));
+
 // Runs the loader against a fake ORCID API that answers from `responses`
-// (or fails, when it's null), with `saved` as the last build's cache.
-async function load(
-  responses: Record<string, unknown> | null,
-  saved?: { modified?: number; works: OrcidWork[] },
-) {
+// (or fails, when it's null), in a project whose root is `folder`.
+async function load(responses: Record<string, unknown> | null) {
   vi.stubGlobal("fetch", async (url: string) => {
     if (!responses) throw new Error("offline");
     const path = url.split("/0000-0000-0000-0000/")[1];
     return { ok: true, json: async () => responses[path] };
   });
   const entries = new Map<string, unknown>();
-  const cache = new Map<string, string>();
-  if (saved) cache.set("works", JSON.stringify(saved));
   const warnings: string[] = [];
   const context = {
     store: {
@@ -293,10 +301,9 @@ async function load(
       set: ({ id, data }: { id: string; data: unknown }) =>
         entries.set(id, data),
     },
-    meta: {
-      get: (key: string) => cache.get(key),
-      set: (key: string, value: string) => cache.set(key, value),
-    },
+    config: { root: pathToFileURL(`${folder}/`) },
+    // Astro empties this when its version or config changes
+    meta: { get: () => undefined, set: () => {} },
     parseData: async ({ data }: { data: unknown }) => data,
     logger: {
       info: () => {},
@@ -310,7 +317,7 @@ async function load(
   } finally {
     vi.unstubAllGlobals();
   }
-  return { entries, warnings, cache };
+  return { entries, warnings };
 }
 
 test("a record with no public works warns, and loads nothing", async () => {
@@ -340,23 +347,34 @@ test("two works with the same BibTeX key stop the build", async () => {
   ).rejects.toThrow("Two ORCID works share the BibTeX key c");
 });
 
-test("the works are saved, and an unchanged record loads them from there", async () => {
-  const first = await load({
-    works: list([232377834], 9),
-    "works/232377834": bulk(chapter),
-  });
-  const saved = JSON.parse(first.cache.get("works")!);
-  expect(saved).toEqual({ modified: 9, works: [chapter] });
+const saveChapter = () =>
+  load({ works: list([232377834], 9), "works/232377834": bulk(chapter) });
 
-  const { entries } = await load({ works: list([232377834], 9) }, saved);
+test("the works are saved to a file, and an unchanged record loads them from there", async () => {
+  await saveChapter();
+  expect(JSON.parse(await readFile(cacheFile, "utf8"))).toEqual({
+    modified: 9,
+    works: [chapter],
+  });
+
+  const { entries } = await load({ works: list([232377834], 9) });
   expect([...entries.keys()]).toEqual(["c"]);
 });
 
 test("when ORCID can't be reached, the last build's works are used, with a warning", async () => {
-  const { entries, warnings } = await load(null, { works: [chapter] });
+  await saveChapter();
+  const { entries, warnings } = await load(null);
   expect([...entries.keys()]).toEqual(["c"]);
   expect(warnings[0]).toMatch(/Couldn't reach ORCID \(offline\)/);
 });
 
 test("when ORCID can't be reached and nothing was saved, the build stops", async () =>
   expect(load(null)).rejects.toThrow("offline"));
+
+test("a saved file that can't be read is replaced from ORCID", async () => {
+  await saveChapter();
+  await writeFile(cacheFile, "{ cut off");
+  const { entries } = await saveChapter();
+  expect([...entries.keys()]).toEqual(["c"]);
+  expect(JSON.parse(await readFile(cacheFile, "utf8")).modified).toBe(9);
+});

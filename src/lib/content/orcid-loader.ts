@@ -1,3 +1,5 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+
 import type { Loader } from "astro/loaders";
 
 import { parseName } from "./publications";
@@ -208,11 +210,25 @@ export async function orcidWorks(
 
 type Cache = { modified?: number; works: OrcidWork[] };
 
+// Kept outside Astro's own store, also cached in CI
+const CACHE_FILE = ".cache/orcid.json";
+
+// a missing or damaged file is the same as having no cache
+const readCache = (file: URL): Promise<Cache | undefined> =>
+  readFile(file, "utf8")
+    .then((text) => JSON.parse(text))
+    .catch(() => undefined);
+
+async function writeCache(file: URL, cache: Cache) {
+  await mkdir(new URL(".", file), { recursive: true });
+  await writeFile(file, JSON.stringify(cache));
+}
+
 export function orcidLoader(profile: string): Loader {
   const id = new URL(profile).pathname.slice(1);
   return {
     name: "orcid",
-    load: async ({ store, meta, parseData, logger }) => {
+    load: async ({ store, config, parseData, logger }) => {
       const fetchJson = async (path: string) => {
         const response = await fetch(
           `https://pub.orcid.org/v3.0/${id}/${path}`,
@@ -225,10 +241,10 @@ export function orcidLoader(profile: string): Loader {
         return response.json();
       };
 
-      // The raw works are kept between local builds, so an unchanged record isn't refetched,
-      // and `astro dev` still works offline. CI starts empty, so it always fetches.
-      const saved = meta.get("works");
-      const cache: Cache | undefined = saved ? JSON.parse(saved) : undefined;
+      // The raw works are kept between builds, so an unchanged record isn't refetched,
+      // and the site still builds when ORCID is down.
+      const cacheFile = new URL(CACHE_FILE, config.root);
+      const cache = await readCache(cacheFile);
       let all: OrcidWork[];
       try {
         const { modified, works } = await orcidWorks(
@@ -236,7 +252,7 @@ export function orcidLoader(profile: string): Loader {
           cache?.modified,
         );
         all = works ?? cache!.works;
-        meta.set("works", JSON.stringify({ modified, works: all }));
+        await writeCache(cacheFile, { modified, works: all });
       } catch (cause) {
         if (!cache) throw cause;
         logger.warn(

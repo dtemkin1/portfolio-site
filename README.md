@@ -40,7 +40,7 @@ After each successful deploy, the `cv-gist` workflow copies the live `/cv.json` 
 
 ## Publications
 
-Publications and presentations, on the CV and the work pages that cite them, load from the public ORCID record (`PROFILES.orcid` in `src/lib/site.ts`) at build time. Edit them on ORCID; the site rebuilds every morning, or run the deploy from the Actions tab to update sooner. The authors come from each work's BibTeX on ORCID, or from its contributors when it has none. Locally, an unchanged record isn't refetched, and the last works are used offline. In CI, if ORCID can't be reached, the build fails.
+Publications and presentations, on the CV and the work pages that cite them, load from the public ORCID record (`PROFILES.orcid` in `src/lib/site.ts`) at build time. Edit them on ORCID; the site rebuilds every morning, or run the deploy from the Actions tab to update sooner. The authors come from each work's BibTeX on ORCID, or from its contributors when it has none. The last works are saved in `.cache/orcid.json`, which the deploy workflow keeps between runs. An unchanged record isn't refetched, and if ORCID can't be reached, the build warns and uses the saved works. It only fails when there are none saved.
 
 To show a publication on a work page, list its BibTeX key from ORCID under `publications` in the work's front matter, or in the CMS:
 
@@ -72,6 +72,8 @@ A note with a `project` also shows on that work page. A `project` that doesn't m
 The site never talks to the MBTA, Spotify, WMBR, Open-Meteo, or GitHub directly. A Cloudflare Worker in `worker/` holds the API keys, caches each source, and serves everything from `https://api.diegotemkin.com/live`. It only answers requests from this site and from localhost.
 
 The station, line, colors, and music toggle are in `LIVE_CONFIG` in `src/lib/live.ts`. The WMBR host name to match is `DJ` in `worker/src/index.ts`.
+
+When a source fails, its rows are left out, and the Worker logs which one and why. Look for `Live feed:` in the Worker's logs in the Cloudflare dashboard, or run `pnpm exec wrangler tail --config worker/wrangler.toml`.
 
 ### Run the Worker locally
 

@@ -107,6 +107,7 @@ const githubEvents = () => [
 let githubHeaders: Headers | null = null;
 
 let failing: string[] = [];
+let logged: string[] = [];
 let calls: string[] = [];
 
 const host = (url: string) => new URL(url).hostname;
@@ -115,6 +116,10 @@ const toSpotify = (url: string) => host(url).endsWith(".spotify.com");
 beforeEach(() => {
   resetSpotifyToken();
   failing = [];
+  logged = [];
+  vi.spyOn(console, "error").mockImplementation((...parts) => {
+    logged.push(parts.join(" "));
+  });
   calls = [];
   lastTrainIn = 60;
   githubHeaders = null;
@@ -162,7 +167,10 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const ask = (origin: string | null, path = "/live", withEnv = env) =>
   worker.fetch(
@@ -381,4 +389,26 @@ test("visitors share one feed through the edge cache when there is one", async (
   const second = await (await ask("http://localhost:4321")).json();
   expect(calls).toHaveLength(asked);
   expect(second).toEqual(first);
+});
+
+test.each([
+  ["predictions", "trains", "Upstream 503"],
+  ["alerts", "alerts", "Upstream 503"],
+  ["spotify", "song", "Spotify token 503"],
+  ["wmbr", "radio", "Upstream 503"],
+  ["schedules", "night", "Upstream 503"],
+  ["weather", "weather", "Upstream 503"],
+  ["github", "building", "Upstream 503"],
+])(
+  "when %s fails, the log names %s and says why",
+  async (source, part, reason) => {
+    failing = [source];
+    await ask("https://www.diegotemkin.com");
+    expect(logged).toEqual([`Live feed: ${part} failed: Error: ${reason}`]);
+  },
+);
+
+test("nothing is logged when every source works", async () => {
+  await ask("https://www.diegotemkin.com");
+  expect(logged).toEqual([]);
 });
