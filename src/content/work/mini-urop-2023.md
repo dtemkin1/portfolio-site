@@ -3,7 +3,7 @@ title: mini-UROP 2023
 publishDate: 2023-02-01
 img:
   src: ../../assets/posts/mini-urop-2023.jpg
-  alt: Two students created model oyster reef balls with wire, tin foil, and epoxy.
+  alt: A clear lab flume holding model mangroves, oyster reef balls, and a small cage of shells, with sensors taped to its walls.
 description: Helped design a flume experiment that teaches the public how coastal ecosystems protect shorelines as the climate changes.
 tags:
   - Coastal Engineering
