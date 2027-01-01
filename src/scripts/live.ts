@@ -19,6 +19,8 @@ import {
 const LIVE_API = PUBLIC_LIVE_API || "https://api.diegotemkin.com/live";
 const REFRESH_EVERY = 30_000;
 
+type RowKind = "plain" | "music" | "building" | "alert" | "severe" | "weather";
+
 const live = document.querySelector<HTMLElement>("[data-live]");
 
 // The Worker holds the API keys and caches each source, so the site never talks to them directly.
@@ -40,33 +42,27 @@ if (live) {
   let shown = false;
   let timer: number | undefined;
 
-  const addAlert = ({ text, severe }: Alert) => {
-    const row = document.createElement("li");
-    row.className = severe ? "alert severe" : "alert";
-    row.textContent = text;
+  // The row markup lives in the templates in LiveBoard.astro.
+  const addRow = (kind: RowKind, text: string, detail?: string) => {
+    const template = live.querySelector<HTMLTemplateElement>(
+      `template[data-live-row="${kind}"]`,
+    )!;
+    const row = document.importNode(template.content, true).firstElementChild!;
+    (row.querySelector("[data-text]") ?? row).textContent = text;
+    const detailCell = row.querySelector("[data-detail]");
+    if (detail && detailCell) detailCell.textContent = detail;
+    else detailCell?.remove();
     rows.append(row);
   };
 
-  const addRow = (title: string, detail?: string) => {
-    const row = document.createElement("li");
-    const titleCell = document.createElement("span");
-    titleCell.textContent = title;
-    row.append(titleCell);
-    if (detail) {
-      const detailCell = document.createElement("span");
-      detailCell.className = "detail";
-      detailCell.textContent = detail;
-      row.append(detailCell);
-    }
-    rows.append(row);
-    return row;
-  };
+  const addAlert = ({ text, severe }: Alert) =>
+    addRow(severe ? "severe" : "alert", text);
 
   const render = () => {
     rows.replaceChildren();
     // Once the panel has shown, a failed refresh says so instead of making it blink away.
     if (!feed) {
-      if (shown) addRow("Live times unavailable");
+      if (shown) addRow("plain", "Live times unavailable");
       credit.hidden = true;
       live.hidden = !shown;
       return;
@@ -93,41 +89,35 @@ if (live) {
     );
 
     alerts.filter(({ severe }) => severe).forEach(addAlert);
-    if (weather) {
-      const sign = document.createElement("li");
-      sign.className = "notice announcement";
-      sign.textContent = weather.text;
-      rows.append(sign);
-    }
+    if (weather) addRow("weather", weather.text);
     if (night) {
-      addRow(SERVICE_ENDED);
+      addRow("plain", SERVICE_ENDED);
       for (const [title, time] of firstTrainRows(night, feed.at)) {
-        addRow(title, time);
+        addRow("plain", title, time);
       }
     } else if (departures === null) {
-      addRow("Train times unavailable");
+      addRow("plain", "Train times unavailable");
     } else if (departures.length === 0) {
-      addRow(arrivalLines([])[0]);
+      addRow("plain", arrivalLines([])[0]);
     } else {
       for (const { headsign, label } of departures) {
-        addRow(`${LIVE_CONFIG.routeName} to ${headsign}`, label);
+        addRow("plain", `${LIVE_CONFIG.routeName} to ${headsign}`, label);
       }
     }
     alerts.filter(({ severe }) => !severe).forEach(addAlert);
     if (radio) {
-      addRow(`Live on WMBR 88.1: ${radio.show}`).classList.add("music");
-      if (radio.track) addRow(radio.track).classList.add("music");
+      addRow("music", `Live on WMBR 88.1: ${radio.show}`);
+      if (radio.track) addRow("music", radio.track);
     }
     if (song) {
       addRow(
+        "music",
         `Now playing: ${song.song}${song.artist && `, ${song.artist}`}`,
-      ).classList.add("music");
+      );
     }
     const building = feed.building ?? [];
     for (const { repo, at } of building) {
-      addRow(`Last push: ${repo}`, agoLabel(at, feed.at)).classList.add(
-        "building",
-      );
+      addRow("building", `Last push: ${repo}`, agoLabel(at, feed.at));
     }
 
     sources.textContent = credits({

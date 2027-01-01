@@ -21,6 +21,34 @@ const flakes = Array.from({ length: 16 }, (_, i) => ({
       Courtesy of <span data-live-sources>the MBTA</span> &lt;3
     </p>
   </div>
+
+  {/* src/scripts/live.ts clones these into the list; without a data-text, the text fills the row itself */}
+  <template data-live-row="plain">
+    <li>
+      <span data-text></span>
+      <span class="detail" data-detail></span>
+    </li>
+  </template>
+  <template data-live-row="music">
+    <li class="music">
+      <span data-text></span>
+    </li>
+  </template>
+  <template data-live-row="building">
+    <li class="building">
+      <span data-text></span>
+      <span class="detail" data-detail></span>
+    </li>
+  </template>
+  <template data-live-row="alert">
+    <li class="alert"></li>
+  </template>
+  <template data-live-row="severe">
+    <li class="alert severe"></li>
+  </template>
+  <template data-live-row="weather">
+    <li class="notice announcement"></li>
+  </template>
 </section>
 
 <div class="snow" aria-hidden="true">
@@ -38,10 +66,6 @@ const flakes = Array.from({ length: 16 }, (_, i) => ({
 <style>
   .live {
     margin-top: 1.5rem;
-  }
-
-  .live[hidden] {
-    display: none;
   }
 
   h2 {
@@ -66,7 +90,7 @@ const flakes = Array.from({ length: 16 }, (_, i) => ({
     line-height: 1.3;
   }
 
-  ul :global(li) {
+  ul li {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -74,37 +98,37 @@ const flakes = Array.from({ length: 16 }, (_, i) => ({
     padding: 0.2rem 0.25rem;
   }
 
-  ul :global(li > span:first-child) {
+  ul li > span:first-child {
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  ul :global(.detail) {
+  ul .detail {
     flex: none;
   }
 
   @media (max-width: 36rem) {
-    ul :global(li) {
+    ul li {
       flex-direction: column;
       align-items: start;
       gap: 0;
       padding-block: 0.4rem;
     }
 
-    ul :global(.detail) {
+    ul .detail {
       font-size: 1.125rem;
     }
   }
 
-  ul :global(.building) {
+  ul .building {
     color: var(--readout);
   }
 
-  ul :global(.music) {
+  ul .music {
     color: var(--music);
   }
 
-  ul :global(.alert) {
+  ul .alert {
     display: block;
     color: var(--readout);
     font-family: var(--font-sign);
@@ -114,13 +138,13 @@ const flakes = Array.from({ length: 16 }, (_, i) => ({
     max-width: 72ch;
   }
 
-  ul :global(.severe) {
+  ul .severe {
     color: var(--live);
     font-size: var(--text-body);
     font-weight: 800;
   }
 
-  ul :global(.announcement) {
+  ul .announcement {
     display: block;
     margin-block: 0.5rem;
     padding: 0.75rem 1rem;

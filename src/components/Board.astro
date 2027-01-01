@@ -19,33 +19,31 @@ const rows = projects.map((entry) => ({ ...entry, page: hasPage(entry) }));
 <section
   class:list={["board", { lead: !hasTop }]}
   data-board
-  data-open-first={openFirst || undefined}
   aria-label="Projects, newest first"
 >
   <slot name="top" />
   <ol>
     {rows.map(({ id, data, page }, i) => (
       <li data-slug={id} id={id} style={`--i: ${i}`}>
-        <a class="row" href={page ? workHref(id) : `#${id}`}>
-          <span class="title">{data.title}</span>
-          <span class="time">{timeLabel(data)}</span>
-        </a>
-        <div
-          class="readout"
-          id={`readout-${id}`}
-          hidden={!(openFirst && i === 0)}
-        >
-          <p class="command">$ cat {id}.md</p>
-          {data.inDevelopment && (
-            <p class="command-text">status: in development</p>
-          )}
-          <p>{data.description}</p>
-          {page && (
-            <p>
-              <a href={workHref(id)}>Read the full page</a>
-            </p>
-          )}
-        </div>
+        <details name="board" open={openFirst && i === 0}>
+          <summary class="row">
+            <span class="title">{data.title}</span>
+            <span class="time">{timeLabel(data)}</span>
+            <span class="marker" aria-hidden="true"></span>
+          </summary>
+          <div class="readout">
+            <p class="command">$ cat {id}.md</p>
+            {data.inDevelopment && (
+              <p class="command-text">status: in development</p>
+            )}
+            <p>{data.description}</p>
+            {page && (
+              <p>
+                <a href={workHref(id)}>Read the full page</a>
+              </p>
+            )}
+          </div>
+        </details>
       </li>
     ))}
   </ol>
@@ -65,7 +63,7 @@ const rows = projects.map((entry) => ({ ...entry, page: hasPage(entry) }));
 </script>
 
 <style is:global>
-  /* global, because the script swaps row links for buttons at runtime. */
+  /* global, because it also styles the alert that pages pass into the top slot. */
   .board {
     background: var(--board);
     border-radius: 6px;
@@ -127,8 +125,13 @@ const rows = projects.map((entry) => ({ ...entry, page: hasPage(entry) }));
     font-weight: 900;
   }
 
+  /* older Safari draws its own triangle */
+  .board summary::-webkit-details-marker {
+    display: none;
+  }
+
   .board .row:hover,
-  .board .row[aria-expanded="true"] {
+  .board [open] > .row {
     color: var(--white);
   }
 
@@ -156,7 +159,7 @@ const rows = projects.map((entry) => ({ ...entry, page: hasPage(entry) }));
     }
   }
 
-  .board .row[aria-expanded="true"] .marker::before {
+  .board [open] > .row .marker::before {
     content: "\2212";
   }
 
@@ -225,13 +228,13 @@ const rows = projects.map((entry) => ({ ...entry, page: hasPage(entry) }));
 
   /* Color alone can't show the open row when the system picks the colors. */
   @media (forced-colors: active) {
-    .board .row[aria-expanded="true"] {
+    .board [open] > .row {
       text-decoration: underline;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .readout:not([hidden]) {
+    [open] > .readout {
       animation: readout-open 180ms ease-out;
     }
 

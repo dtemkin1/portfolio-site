@@ -25,8 +25,11 @@ if (form) {
     input.addEventListener(type, placeBlock);
   }
 
+  // Each command gets a number, so slow train times can't replace a newer command's output.
+  let latest = 0;
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    const request = ++latest;
     const typed = input.value;
     const result = runCommand(typed, projects);
     input.value = "";
@@ -58,6 +61,7 @@ if (form) {
           })
           .catch(() => ["arrivals: can't reach the MBTA. Try again soon."])
           .then((lines) => {
+            if (request !== latest) return;
             output.textContent = ["$ arrivals", ...lines].join("\n");
           });
         break;

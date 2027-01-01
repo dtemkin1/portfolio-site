@@ -35,6 +35,7 @@
     "lint": "eslint src worker",
     "lint:fix": "eslint src worker --fix",
     "format": "prettier --write .",
+    "fix": "pnpm run lint:fix && pnpm run format",
     "format:check": "prettier --check .",
     "preinstall": "npx only-allow pnpm",
     "worker:dev": "wrangler dev --config worker/wrangler.toml",
